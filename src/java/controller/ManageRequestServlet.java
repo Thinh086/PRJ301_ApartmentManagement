@@ -1,6 +1,7 @@
 package controller;
 
 import dal.DBContext;
+import dal.EmployeeDAO;
 import java.io.IOException;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -12,35 +13,37 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import model.Request;
+import model.User;
 
 public class ManageRequestServlet extends HttpServlet {
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
+
         List<Request> requestList = new ArrayList<>();
         DBContext db = new DBContext();
         Connection conn = null;
         PreparedStatement ps = null;
         ResultSet rs = null;
-        
+
         try {
             conn = db.getConnection();
             // Lấy danh sách yêu cầu kèm thông tin căn hộ, người gửi, nhân viên được gán
-            String sql = "SELECT r.request_id, r.apartment_id, r.account_id, r.request_type, "
-                       + "       r.title, r.description, r.status, r.created_at, "
-                       + "       a.apartment_code, ac.full_name AS requester_name, "
-                       + "       emp.full_name AS employee_name, ra.assigned_to "
-                       + "FROM ServiceRequest r "
-                       + "JOIN Apartment a ON a.apartment_id = r.apartment_id "
-                       + "JOIN Account ac ON ac.account_id = r.account_id "
-                       + "LEFT JOIN RequestAssignment ra ON ra.request_id = r.request_id "
-                       + "LEFT JOIN Account emp ON emp.account_id = ra.assigned_to "
-                       + "ORDER BY r.created_at DESC";
-            
+            String sql = "SELECT r.request_id, r.apartment_id, r.account_id, "
+                    + " r.request_type, "
+                    + " r.title, r.description, r.status, r.created_at, "
+                    + " a.apartment_code, ac.full_name AS requester_name, "
+                    + " emp.full_name AS employee_name, ra.assigned_to "
+                    + "FROM ServiceRequest r "
+                    + "JOIN Apartment a ON a.apartment_id = r.apartment_id "
+                    + "JOIN Account ac ON ac.account_id = r.account_id "
+                    + "LEFT JOIN RequestAssignment ra ON ra.request_id = r.request_id "
+                    + "LEFT JOIN Account emp ON emp.account_id = ra.assigned_to "
+                    + "ORDER BY r.created_at DESC";
             ps = conn.prepareStatement(sql);
             rs = ps.executeQuery();
-            
+
             while (rs.next()) {
                 Request req = new Request();
                 req.setRequestId(rs.getInt("request_id"));
@@ -53,29 +56,42 @@ public class ManageRequestServlet extends HttpServlet {
                 req.setCreatedAt(rs.getString("created_at"));
                 req.setApartmentCode(rs.getString("apartment_code"));
                 req.setRequesterName(rs.getString("requester_name"));
-                
+
                 String empName = rs.getString("employee_name");
                 req.setAssignedEmployeeName(empName != null ? empName : "Chưa gán");
-                
+
                 int assignedTo = rs.getInt("assigned_to");
                 req.setAssignedTo(rs.wasNull() ? null : assignedTo);
-                
+
                 requestList.add(req);
             }
+
         } catch (Exception e) {
             e.printStackTrace();
         } finally {
-            try { if (rs != null) rs.close(); if (ps != null) ps.close(); if (conn != null) conn.close(); } catch (Exception e) {}
+            try {
+                if (rs != null) rs.close();
+                if (ps != null) ps.close();
+                if (conn != null) conn.close();
+            } catch (Exception e) {
+            }
         }
-        
+
         request.setAttribute("requestList", requestList);
+
+        // MỚI: lấy danh sách nhân viên để đổ vào dropdown gán việc
+        // (thay cho việc bắt Ban quản lý phải tự gõ tay ID nhân viên)
+        EmployeeDAO empDao = new EmployeeDAO();
+        List<User> employeeList = empDao.getAllEmployees();
+        request.setAttribute("employeeList", employeeList);
+
         request.getRequestDispatcher("manage-requests.jsp").forward(request, response);
     }
 
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        
+
         // Lấy dữ liệu từ Form phê duyệt / điều phối của Ban Quản Lý
         String requestIdStr = request.getParameter("requestId");
         String status = request.getParameter("status");
@@ -101,7 +117,7 @@ public class ManageRequestServlet extends HttpServlet {
                 psUpdateReq.setInt(2, requestId);
                 psUpdateReq.executeUpdate();
 
-                // 2. Nếu có chọn nhân viên, tiến hành gán việc vào bảng RequestAssignment
+                // 2. Nếu có chọn nhân viên (dropdown), tiến hành gán việc vào bảng RequestAssignment
                 if (employeeIdStr != null && !employeeIdStr.isEmpty()) {
                     int employeeId = Integer.parseInt(employeeIdStr);
 
@@ -118,7 +134,7 @@ public class ManageRequestServlet extends HttpServlet {
                         psUpdateAssign.setInt(1, employeeId);
                         psUpdateAssign.setInt(2, requestId);
                         psUpdateAssign.executeUpdate();
-                        
+
                         // Cũng thêm bản ghi vào RequestProgress
                         String sqlProgress = "INSERT INTO RequestProgress (request_id, account_id, status, description) VALUES (?, ?, ?, ?)";
                         PreparedStatement psProgress = conn.prepareStatement(sqlProgress);
@@ -128,6 +144,7 @@ public class ManageRequestServlet extends HttpServlet {
                         psProgress.setString(4, "Đã được phân công xử lý");
                         psProgress.executeUpdate();
                         psProgress.close();
+
                     } else {
                         // Nếu chưa có, thêm mới bản ghi gán việc
                         String sqlInsert = "INSERT INTO RequestAssignment (request_id, assigned_by, assigned_to, note) VALUES (?, ?, ?, ?)";
@@ -137,7 +154,7 @@ public class ManageRequestServlet extends HttpServlet {
                         psInsertAssign.setInt(3, employeeId);
                         psInsertAssign.setString(4, "Được giao xử lý");
                         psInsertAssign.executeUpdate();
-                        
+
                         // Thêm bản ghi vào RequestProgress
                         String sqlProgress = "INSERT INTO RequestProgress (request_id, account_id, status, description) VALUES (?, ?, ?, ?)";
                         PreparedStatement psProgress = conn.prepareStatement(sqlProgress);
@@ -148,6 +165,7 @@ public class ManageRequestServlet extends HttpServlet {
                         psProgress.executeUpdate();
                         psProgress.close();
                     }
+
                     if (rsCheck != null) rsCheck.close();
                 }
 
@@ -156,7 +174,11 @@ public class ManageRequestServlet extends HttpServlet {
 
             } catch (Exception e) {
                 if (conn != null) {
-                    try { conn.rollback(); } catch (Exception ex) { ex.printStackTrace(); }
+                    try {
+                        conn.rollback();
+                    } catch (Exception ex) {
+                        ex.printStackTrace();
+                    }
                 }
                 e.printStackTrace();
                 request.setAttribute("error", "Có lỗi xảy ra!");
@@ -167,9 +189,11 @@ public class ManageRequestServlet extends HttpServlet {
                     if (psUpdateAssign != null) psUpdateAssign.close();
                     if (psInsertAssign != null) psInsertAssign.close();
                     if (conn != null) conn.close();
-                } catch (Exception e) {}
+                } catch (Exception e) {
+                }
             }
         }
+
         response.sendRedirect("ManageRequestServlet");
     }
 }

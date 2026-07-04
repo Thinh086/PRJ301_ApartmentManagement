@@ -1,46 +1,90 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<web-app version="6.0" xmlns="https://jakarta.ee/xml/ns/jakartaee" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-app_6_0.xsd">
+<web-app version="6.0" xmlns="https://jakarta.ee/xml/ns/jakartaee"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee
+         https://jakarta.ee/xml/ns/jakartaee/web-app_6_0.xsd">
+    <welcome-file-list>
+        <welcome-file>login.jsp</welcome-file>
+    </welcome-file-list>
+
     <servlet>
-        <servlet-name>RequestServlet</servlet-name>
-        <servlet-class>controller.RequestServlet</servlet-class>
+        <servlet-name>LoginServlet</servlet-name>
+        <servlet-class>controller.LoginServlet</servlet-class>
     </servlet>
+
+    <servlet>
+        <servlet-name>LogoutServlet</servlet-name>
+        <servlet-class>controller.LogoutServlet</servlet-class>
+    </servlet>
+
+    <servlet>
+        <servlet-name>AdminServlet</servlet-name>
+        <servlet-class>controller.AdminServlet</servlet-class>
+    </servlet>
+
+    <servlet>
+        <servlet-name>ResidentServlet</servlet-name>
+        <servlet-class>controller.ResidentServlet</servlet-class>
+    </servlet>
+
     <servlet>
         <servlet-name>ManageRequestServlet</servlet-name>
         <servlet-class>controller.ManageRequestServlet</servlet-class>
     </servlet>
+
     <servlet>
         <servlet-name>ManageApartmentServlet</servlet-name>
         <servlet-class>controller.ManageApartmentServlet</servlet-class>
     </servlet>
+
     <servlet>
         <servlet-name>EmployeeTaskServlet</servlet-name>
         <servlet-class>controller.EmployeeTaskServlet</servlet-class>
     </servlet>
+
     <servlet>
         <servlet-name>TrackProgressServlet</servlet-name>
         <servlet-class>controller.TrackProgressServlet</servlet-class>
     </servlet>
+
     <servlet-mapping>
-        <servlet-name>RequestServlet</servlet-name>
-        <url-pattern>/RequestServlet</url-pattern>
+        <servlet-name>LoginServlet</servlet-name>
+        <url-pattern>/LoginServlet</url-pattern>
     </servlet-mapping>
+
+    <servlet-mapping>
+        <servlet-name>LogoutServlet</servlet-name>
+        <url-pattern>/LogoutServlet</url-pattern>
+    </servlet-mapping>
+
+    <servlet-mapping>
+        <servlet-name>AdminServlet</servlet-name>
+        <url-pattern>/AdminServlet</url-pattern>
+    </servlet-mapping>
+
+    <servlet-mapping>
+        <servlet-name>ResidentServlet</servlet-name>
+        <url-pattern>/ResidentServlet</url-pattern>
+    </servlet-mapping>
+
     <servlet-mapping>
         <servlet-name>ManageRequestServlet</servlet-name>
         <url-pattern>/ManageRequestServlet</url-pattern>
     </servlet-mapping>
+
     <servlet-mapping>
         <servlet-name>ManageApartmentServlet</servlet-name>
         <url-pattern>/ManageApartmentServlet</url-pattern>
     </servlet-mapping>
+
     <servlet-mapping>
         <servlet-name>EmployeeTaskServlet</servlet-name>
         <url-pattern>/EmployeeTaskServlet</url-pattern>
     </servlet-mapping>
+
     <servlet-mapping>
         <servlet-name>TrackProgressServlet</servlet-name>
         <url-pattern>/TrackProgressServlet</url-pattern>
     </servlet-mapping>
-    <welcome-file-list>
-        <welcome-file>index.html</welcome-file>
-    </welcome-file-list>
+
 </web-app>
