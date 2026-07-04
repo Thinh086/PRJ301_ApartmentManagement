@@ -1,7 +1,6 @@
 -- ============================================================
 --  DATABASE: QuanLyChungCu (PRJ301 - FPT University)
 --  SQL Server
---  v2: Đổi Role → Roles, amount → Computed Column
 -- ============================================================
 
 CREATE DATABASE QuanLyChungCu;
@@ -11,7 +10,7 @@ GO
 
 -- ============================================================
 -- 1. BẢNG VAI TRÒ (Roles)
---    Đổi từ "Role" → "Roles" để tránh conflict với reserved keyword SQL Server
+--    "Roles" để tránh conflict với reserved keyword SQL Server
 -- ============================================================
 CREATE TABLE Roles (
     role_id   INT PRIMARY KEY IDENTITY(1,1),
