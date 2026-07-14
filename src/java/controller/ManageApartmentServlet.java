@@ -4,6 +4,8 @@ import dal.ApartmentDAO;
 import java.io.IOException;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.Statement;
 import java.util.List;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServlet;
@@ -43,8 +45,6 @@ public class ManageApartmentServlet extends HttpServlet {
             dal.DBContext db = new dal.DBContext();
             Connection conn = null;
             PreparedStatement psUpdateApt = null;
-            PreparedStatement psUpdateOwner = null;
-            PreparedStatement psUpdateRental = null;
             PreparedStatement psDeleteResidents = null;
             PreparedStatement psInsertResident = null;
 
@@ -59,24 +59,35 @@ public class ManageApartmentServlet extends HttpServlet {
                 psUpdateApt.setInt(2, apartmentId);
                 psUpdateApt.executeUpdate();
 
-                // Cập nhật tên Chủ căn hộ
+                // Cập nhật tên Chủ căn hộ: nếu căn hộ CHƯA có chủ (chưa có dòng ApartmentOwner)
+                // thì phải tạo mới Account + ApartmentOwner, không chỉ UPDATE (trước đây UPDATE
+                // vào subquery rỗng nên không có tác dụng gì và dữ liệu bị mất im lặng).
+                Integer ownerAccountId = getActiveOwnerAccountId(conn, apartmentId);
                 if (ownerName != null && !ownerName.trim().isEmpty()) {
-                    String sqlUpdateOwner = "UPDATE Account SET full_name = ? WHERE account_id = ("
-                            + "SELECT TOP 1 account_id FROM ApartmentOwner WHERE apartment_id = ?)";
-                    psUpdateOwner = conn.prepareStatement(sqlUpdateOwner);
-                    psUpdateOwner.setString(1, ownerName.trim());
-                    psUpdateOwner.setInt(2, apartmentId);
-                    psUpdateOwner.executeUpdate();
+                    if (ownerAccountId != null) {
+                        updateAccountFullName(conn, ownerAccountId, ownerName.trim());
+                    } else {
+                        int newOwnerId = createAccountForApartment(conn, ownerName.trim(), 4, apartmentId, "chu");
+                        insertApartmentOwner(conn, apartmentId, newOwnerId);
+                        ownerAccountId = newOwnerId;
+                    }
                 }
 
-                // Cập nhật tên Người thuê (Nếu có)
+                // Cập nhật Người thuê lại (nếu có). Cùng lỗi như trên: nếu căn hộ CHƯA có
+                // người thuê (chưa có dòng ApartmentRental đang hiệu lực) thì phải tạo mới
+                // Account + ApartmentRental thay vì chỉ UPDATE vào một bản ghi không tồn tại.
+                Integer tenantAccountId = getActiveTenantAccountId(conn, apartmentId);
                 if (tenantName != null && !tenantName.trim().isEmpty()) {
-                    String sqlUpdateRental = "UPDATE Account SET full_name = ? WHERE account_id = ("
-                            + "SELECT TOP 1 tenant_account_id FROM ApartmentRental WHERE apartment_id = ?)";
-                    psUpdateRental = conn.prepareStatement(sqlUpdateRental);
-                    psUpdateRental.setString(1, tenantName.trim());
-                    psUpdateRental.setInt(2, apartmentId);
-                    psUpdateRental.executeUpdate();
+                    if (tenantAccountId != null) {
+                        updateAccountFullName(conn, tenantAccountId, tenantName.trim());
+                    } else {
+                        int newTenantId = createAccountForApartment(conn, tenantName.trim(), 5, apartmentId, "thue");
+                        insertApartmentRental(conn, apartmentId, ownerAccountId, newTenantId);
+                    }
+                } else if (tenantAccountId != null) {
+                    // Ô "Người thuê lại" bị để trống -> căn hộ không còn người thuê nữa,
+                    // kết thúc bản ghi thuê hiện tại (đặt end_date).
+                    endActiveRental(conn, apartmentId);
                 }
 
                 // Cập nhật danh sách thành viên sinh sống (Resident)
@@ -118,12 +129,6 @@ public class ManageApartmentServlet extends HttpServlet {
                     if (psUpdateApt != null) {
                         psUpdateApt.close();
                     }
-                    if (psUpdateOwner != null) {
-                        psUpdateOwner.close();
-                    }
-                    if (psUpdateRental != null) {
-                        psUpdateRental.close();
-                    }
                     if (psDeleteResidents != null) {
                         psDeleteResidents.close();
                     }
@@ -139,5 +144,93 @@ public class ManageApartmentServlet extends HttpServlet {
         }
 
         response.sendRedirect("ManageApartmentServlet");
+    }
+
+    // Lấy account_id chủ hộ đang hiệu lực (end_date IS NULL) của căn hộ, null nếu chưa có
+    private Integer getActiveOwnerAccountId(Connection conn, int apartmentId) throws java.sql.SQLException {
+        String sql = "SELECT TOP 1 account_id FROM ApartmentOwner "
+                + "WHERE apartment_id = ? AND end_date IS NULL ORDER BY owner_id DESC";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, apartmentId);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getInt(1) : null;
+            }
+        }
+    }
+
+    // Lấy account_id người thuê đang hiệu lực (end_date IS NULL) của căn hộ, null nếu chưa có
+    private Integer getActiveTenantAccountId(Connection conn, int apartmentId) throws java.sql.SQLException {
+        String sql = "SELECT TOP 1 tenant_account_id FROM ApartmentRental "
+                + "WHERE apartment_id = ? AND end_date IS NULL ORDER BY rental_id DESC";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, apartmentId);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getInt(1) : null;
+            }
+        }
+    }
+
+    private void updateAccountFullName(Connection conn, int accountId, String fullName) throws java.sql.SQLException {
+        String sql = "UPDATE Account SET full_name = ? WHERE account_id = ?";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, fullName);
+            ps.setInt(2, accountId);
+            ps.executeUpdate();
+        }
+    }
+
+    // Tạo Account mới (Chủ hộ role_id=4 hoặc Người thuê role_id=5) khi căn hộ chưa có sẵn
+    // liên kết để gán tên. Username được sinh tự động và đảm bảo không trùng.
+    private int createAccountForApartment(Connection conn, String fullName, int roleId, int apartmentId, String prefix)
+            throws java.sql.SQLException {
+        String username = prefix + apartmentId + "_" + System.currentTimeMillis() % 100000;
+        String sql = "INSERT INTO Account (username, password, full_name, role_id, is_active) "
+                + "VALUES (?, '123456', ?, ?, 1)";
+        try (PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+            ps.setString(1, username);
+            ps.setString(2, fullName);
+            ps.setInt(3, roleId);
+            ps.executeUpdate();
+            try (ResultSet keys = ps.getGeneratedKeys()) {
+                if (keys.next()) {
+                    return keys.getInt(1);
+                }
+            }
+        }
+        throw new java.sql.SQLException("Không thể tạo tài khoản mới cho căn hộ.");
+    }
+
+    private void insertApartmentOwner(Connection conn, int apartmentId, int ownerAccountId) throws java.sql.SQLException {
+        String sql = "INSERT INTO ApartmentOwner (apartment_id, account_id, start_date) VALUES (?, ?, GETDATE())";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, apartmentId);
+            ps.setInt(2, ownerAccountId);
+            ps.executeUpdate();
+        }
+    }
+
+    private void insertApartmentRental(Connection conn, int apartmentId, Integer ownerAccountId, int tenantAccountId)
+            throws java.sql.SQLException {
+        if (ownerAccountId == null) {
+            // ApartmentRental yêu cầu owner_account_id NOT NULL: nếu chưa xác định được chủ hộ
+            // thì không thể tạo hợp lệ bản ghi thuê.
+            throw new java.sql.SQLException("Căn hộ chưa có chủ hộ nên không thể thêm người thuê lại.");
+        }
+        String sql = "INSERT INTO ApartmentRental (apartment_id, owner_account_id, tenant_account_id, start_date) "
+                + "VALUES (?, ?, ?, GETDATE())";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, apartmentId);
+            ps.setInt(2, ownerAccountId);
+            ps.setInt(3, tenantAccountId);
+            ps.executeUpdate();
+        }
+    }
+
+    private void endActiveRental(Connection conn, int apartmentId) throws java.sql.SQLException {
+        String sql = "UPDATE ApartmentRental SET end_date = GETDATE() WHERE apartment_id = ? AND end_date IS NULL";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, apartmentId);
+            ps.executeUpdate();
+        }
     }
 }

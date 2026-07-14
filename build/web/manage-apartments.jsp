@@ -60,6 +60,8 @@
                 background: #1d4ed8;
             }
             .member-text {
+                display: inline-block;
+                vertical-align: middle;
                 font-size: 12px;
                 color: #64748b;
                 max-width: 200px;
@@ -67,6 +69,10 @@
                 text-overflow: ellipsis;
                 white-space: nowrap;
             }
+            /* Cột Thành viên co giãn nhưng không được phép đẩy cột Thao tác ra ngoài */
+            table { table-layout: fixed; }
+            th:nth-child(4), td:nth-child(4) { max-width: 220px; overflow: hidden; }
+            th:last-child, td:last-child { width: 90px; white-space: nowrap; }
         </style>
     </head>
     <body>

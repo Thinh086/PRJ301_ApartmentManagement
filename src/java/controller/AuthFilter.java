@@ -2,7 +2,7 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/JSP_Servlet/Servlet.java to edit this template
  */
-package filter;
+package controller;
 
 import java.io.IOException;
 import jakarta.servlet.Filter;
@@ -48,6 +48,15 @@ public class AuthFilter implements Filter {
         User user = (session != null) ? (User) session.getAttribute("user") : null;
 
         if (user == null) {
+            response.sendRedirect(contextPath + "/login.jsp");
+            return;
+        }
+
+        // Re-check is_active từ DB: tài khoản có thể đã bị Admin khóa SAU KHI
+        // session này được tạo, nên không thể chỉ tin vào roleId lưu sẵn trong session.
+        dal.AccountDAO authDao = new dal.AccountDAO();
+        if (!authDao.isActive(user.getAccountId())) {
+            session.invalidate();
             response.sendRedirect(contextPath + "/login.jsp");
             return;
         }

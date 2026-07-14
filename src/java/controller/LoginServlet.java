@@ -19,10 +19,20 @@ public class LoginServlet extends HttpServlet {
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         // Nếu đã đăng nhập rồi thì khỏi vào lại trang login, thẳng ra Tổng quan luôn
+        // NHƯNG phải kiểm tra lại is_active trong DB, vì tài khoản có thể đã bị Admin
+        // khóa SAU KHI session này được tạo (session cũ không tự biết điều đó).
         HttpSession session = request.getSession(false);
         if (session != null && session.getAttribute("user") != null) {
-            response.sendRedirect("index.html");
-            return;
+            User sessionUser = (User) session.getAttribute("user");
+            AccountDAO dao = new AccountDAO();
+            if (dao.isActive(sessionUser.getAccountId())) {
+                response.sendRedirect("index.html");
+                return;
+            } else {
+                // Tài khoản đã bị khóa giữa chừng -> hủy session, bắt đăng nhập lại
+                session.invalidate();
+                request.setAttribute("error", "Tài khoản của bạn đã bị khóa, vui lòng liên hệ Admin.");
+            }
         }
         request.getRequestDispatcher("login.jsp").forward(request, response);
     }

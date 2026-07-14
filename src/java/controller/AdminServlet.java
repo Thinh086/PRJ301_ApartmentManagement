@@ -61,11 +61,34 @@ public class AdminServlet extends HttpServlet {
         } else if ("toggle".equals(action)) {
             int id = Integer.parseInt(request.getParameter("accountId"));
             boolean active = "1".equals(request.getParameter("active"));
+
+            User target = dao.getAccountById(id);
+            // Nếu đang thực hiện KHÓA (active=false) một tài khoản Admin (role_id = 1):
+            // không cho phép khóa nếu đây là Admin đang hoạt động duy nhất trong hệ thống
+            // (kể cả tự khóa chính mình). Từ 2 Admin đang hoạt động trở lên thì được phép
+            // khóa tài khoản Admin khác (vẫn còn ít nhất 1 Admin hoạt động sau khi khóa).
+            if (target != null && target.getRoleId() == 1 && !active) {
+                int activeAdminCount = dao.countActiveAdmins();
+                if (activeAdminCount <= 1) {
+                    request.setAttribute("error",
+                            "Không thể khóa: đây là tài khoản Admin duy nhất đang hoạt động trong hệ thống!");
+                    loadListAndForward(request, response);
+                    return;
+                }
+            }
+
             dao.toggleActive(id, active);
             request.setAttribute("message", active ? "Đã mở khóa tài khoản." : "Đã khóa tài khoản.");
 
         } else if ("delete".equals(action)) {
             int id = Integer.parseInt(request.getParameter("accountId"));
+            User target = dao.getAccountById(id);
+            if (target != null && target.getRoleId() == 1 && target.isActive() && dao.countActiveAdmins() <= 1) {
+                request.setAttribute("error",
+                        "Không thể xóa: đây là tài khoản Admin duy nhất đang hoạt động trong hệ thống!");
+                loadListAndForward(request, response);
+                return;
+            }
             boolean ok = dao.deleteAccount(id);
             request.setAttribute(ok ? "message" : "error",
                     ok ? "Đã xóa tài khoản!" : "Không thể xóa (tài khoản đang có dữ liệu liên quan, hãy Khóa thay vì Xóa).");

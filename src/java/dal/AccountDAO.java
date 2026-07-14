@@ -140,7 +140,78 @@ public class AccountDAO {
         }
     }
 
-    // 5. Khóa / Mở khóa tài khoản (an toàn hơn xóa cứng vì không phá dữ liệu liên quan)
+    // 4.1 Kiểm tra nhanh tài khoản còn đang hoạt động (is_active) hay không.
+    // Dùng để re-check session đã đăng nhập trước đó (LoginServlet, AuthFilter),
+    // vì is_active có thể bị Admin đổi SAU KHI người dùng đã có session.
+    public boolean isActive(int accountId) {
+        DBContext db = new DBContext();
+        Connection conn = null;
+        PreparedStatement ps = null;
+        ResultSet rs = null;
+        try {
+            conn = db.getConnection();
+            String sql = "SELECT is_active FROM Account WHERE account_id = ?";
+            ps = conn.prepareStatement(sql);
+            ps.setInt(1, accountId);
+            rs = ps.executeQuery();
+            if (rs.next()) {
+                return rs.getBoolean("is_active");
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        } finally {
+            closeAll(conn, ps, rs);
+        }
+        return false; // không tìm thấy tài khoản -> coi như không còn hiệu lực
+    }
+
+    // 5.0 Lấy 1 tài khoản theo id (dùng để kiểm tra trước khi khóa)
+    public User getAccountById(int accountId) {
+        DBContext db = new DBContext();
+        Connection conn = null;
+        PreparedStatement ps = null;
+        ResultSet rs = null;
+        try {
+            conn = db.getConnection();
+            String sql = "SELECT account_id, username, password, full_name, email, phone, role_id, is_active "
+                    + "FROM Account WHERE account_id = ?";
+            ps = conn.prepareStatement(sql);
+            ps.setInt(1, accountId);
+            rs = ps.executeQuery();
+            if (rs.next()) {
+                return mapRow(rs);
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        } finally {
+            closeAll(conn, ps, rs);
+        }
+        return null;
+    }
+
+    // 5.1 Đếm số tài khoản Admin (role_id = 1) đang hoạt động
+    public int countActiveAdmins() {
+        DBContext db = new DBContext();
+        Connection conn = null;
+        PreparedStatement ps = null;
+        ResultSet rs = null;
+        try {
+            conn = db.getConnection();
+            String sql = "SELECT COUNT(*) FROM Account WHERE role_id = 1 AND is_active = 1";
+            ps = conn.prepareStatement(sql);
+            rs = ps.executeQuery();
+            if (rs.next()) {
+                return rs.getInt(1);
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        } finally {
+            closeAll(conn, ps, rs);
+        }
+        return 0;
+    }
+
+    // 5.2 Khóa / Mở khóa tài khoản (an toàn hơn xóa cứng vì không phá dữ liệu liên quan)
     public boolean toggleActive(int accountId, boolean active) {
         DBContext db = new DBContext();
         Connection conn = null;
