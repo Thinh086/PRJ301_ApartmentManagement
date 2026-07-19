@@ -97,7 +97,7 @@
                     <div class="card-header">
                         <div class="card-header-title"><i class="ti ti-chart-line"></i> <%= isResident ? "Toàn bộ yêu cầu của căn hộ bạn" : "Toàn bộ yêu cầu" %></div>
                     </div>
-                    <table>
+                    <div class="table-wrap"><table>
                         <thead>
                             <tr>
                                 <th style="width:40px">ID</th>
@@ -127,7 +127,7 @@
                                 <td class="td-bold"><%= req.getTitle() %></td>
                                 <td><span class="badge <%= bc %>"><%= req.getStatus() %></span></td>
                                 <td><span class="emp-name"><%= req.getAssignedEmployeeName() %></span></td>
-                                <td>
+                                <td class="wrap-text" style="max-width:260px">
                                     <% if (req.getLatestProgress() != null) { %>
                                     <div class="progress-note"><i class="ti ti-message" style="font-size:11px;margin-right:4px"></i><%= req.getLatestProgress() %></div>
                                         <% } else { %>
@@ -140,7 +140,7 @@
                             <tr><td colspan="8"><div class="empty-state"><i class="ti ti-chart-line"></i><p><%= isResident ? "Căn hộ của bạn chưa gửi yêu cầu nào." : "Chưa có yêu cầu nào." %></p></div></td></tr>
                                             <% } %>
                         </tbody>
-                    </table>
+                    </table></div>
                 </div>
             </div>
             <div class="footer">PRJ301 — Nhóm: Thịnh | Cường | Việt | Bách</div>

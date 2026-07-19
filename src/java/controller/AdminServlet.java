@@ -14,6 +14,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import model.Resident;
 import model.User;
+import util.ValidationUtil;
 
 public class AdminServlet extends HttpServlet {
 
@@ -44,19 +45,27 @@ public class AdminServlet extends HttpServlet {
                     String residentIdStr = request.getParameter("residentId");
                     String username = request.getParameter("username");
                     String password = request.getParameter("password");
+                    String email = request.getParameter("email");
+                    String phone = request.getParameter("phone");
+
+                    String err = null;
                     if (residentIdStr == null || residentIdStr.trim().isEmpty()) {
-                        request.setAttribute("error", "Vui lòng chọn 1 cư dân để cấp tài khoản.");
-                    } else if (username == null || username.trim().isEmpty()
-                            || password == null || password.trim().isEmpty()) {
-                        request.setAttribute("error", "Vui lòng nhập đầy đủ Username và Mật khẩu.");
+                        err = "Vui lòng chọn 1 cư dân để cấp tài khoản.";
+                    }
+                    if (err == null) err = ValidationUtil.validateUsername(username);
+                    if (err == null) err = ValidationUtil.validatePassword(password, true);
+                    if (err == null) err = ValidationUtil.validateEmail(email, false);
+                    if (err == null) err = ValidationUtil.validatePhone(phone, false);
+
+                    if (err != null) {
+                        request.setAttribute("error", err);
                     } else {
                         int residentId = Integer.parseInt(residentIdStr);
                         ResidentProfileDAO residentDao = new ResidentProfileDAO();
-                        String err = residentDao.provisionAccountForResident(residentId,
-                                username.trim(), password, request.getParameter("email"),
-                                request.getParameter("phone"), roleId);
-                        request.setAttribute(err == null ? "message" : "error",
-                                err == null ? "Đã tạo tài khoản và tự động gán đúng căn hộ của cư dân này!" : err);
+                        String provisionErr = residentDao.provisionAccountForResident(residentId,
+                                username.trim(), password, email, phone, roleId);
+                        request.setAttribute(provisionErr == null ? "message" : "error",
+                                provisionErr == null ? "Đã tạo tài khoản và tự động gán đúng căn hộ của cư dân này!" : provisionErr);
                     }
 
                 } else {
@@ -65,18 +74,24 @@ public class AdminServlet extends HttpServlet {
                     String username = request.getParameter("username");
                     String password = request.getParameter("password");
                     String fullName = request.getParameter("fullName");
+                    String email = request.getParameter("email");
+                    String phone = request.getParameter("phone");
 
-                    if (username == null || username.trim().isEmpty()
-                            || password == null || password.trim().isEmpty()
-                            || fullName == null || fullName.trim().isEmpty()) {
-                        request.setAttribute("error", "Vui lòng nhập đầy đủ Username, Mật khẩu và Họ tên.");
+                    String err = ValidationUtil.validateUsername(username);
+                    if (err == null) err = ValidationUtil.validatePassword(password, true);
+                    if (err == null) err = ValidationUtil.validateName(fullName, "Họ tên", 100);
+                    if (err == null) err = ValidationUtil.validateEmail(email, false);
+                    if (err == null) err = ValidationUtil.validatePhone(phone, false);
+
+                    if (err != null) {
+                        request.setAttribute("error", err);
                     } else {
                         User u = new User();
                         u.setUsername(username.trim());
                         u.setPassword(password);
                         u.setFullName(fullName.trim());
-                        u.setEmail(request.getParameter("email"));
-                        u.setPhone(request.getParameter("phone"));
+                        u.setEmail(email);
+                        u.setPhone(phone);
                         u.setRoleId(roleId);
 
                         boolean ok = dao.insertAccount(u);
@@ -99,8 +114,16 @@ public class AdminServlet extends HttpServlet {
                 }
 
                 String fullName = request.getParameter("fullName");
-                if (fullName == null || fullName.trim().isEmpty()) {
-                    request.setAttribute("error", "Họ tên không được để trống.");
+                String email = request.getParameter("email");
+                String phone = request.getParameter("phone");
+                String password = request.getParameter("password"); // để trống nếu không đổi mật khẩu
+
+                String err = ValidationUtil.validateName(fullName, "Họ tên", 100);
+                if (err == null) err = ValidationUtil.validateEmail(email, false);
+                if (err == null) err = ValidationUtil.validatePhone(phone, false);
+                if (err == null) err = ValidationUtil.validatePassword(password, false);
+                if (err != null) {
+                    request.setAttribute("error", err);
                     loadListAndForward(request, response);
                     return;
                 }
@@ -120,10 +143,10 @@ public class AdminServlet extends HttpServlet {
                 User u = new User();
                 u.setAccountId(accountId);
                 u.setFullName(fullName.trim());
-                u.setEmail(request.getParameter("email"));
-                u.setPhone(request.getParameter("phone"));
+                u.setEmail(email);
+                u.setPhone(phone);
                 u.setRoleId(newRoleId);
-                u.setPassword(request.getParameter("password")); // để trống nếu không đổi mật khẩu
+                u.setPassword(password); // để trống nếu không đổi mật khẩu
 
                 boolean ok = dao.updateAccount(u);
                 request.setAttribute(ok ? "message" : "error",

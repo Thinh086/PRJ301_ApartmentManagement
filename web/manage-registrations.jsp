@@ -88,7 +88,7 @@
 
                 <div class="section-title"><i class="ti ti-car" style="color:#2563eb"></i> Đăng ký trông xe</div>
                 <div class="card">
-                    <table>
+                    <div class="table-wrap"><table>
                         <thead>
                             <tr><th>Căn hộ</th><th>Người đăng ký</th><th>Loại xe</th><th>Biển số</th><th>Ngày đăng ký</th><th>Ngày kết thúc</th><th>Trạng thái</th><th>Thao tác</th></tr>
                         </thead>
@@ -130,12 +130,12 @@
                             <tr><td colspan="8"><div class="empty-state"><i class="ti ti-car"></i><p>Chưa có đăng ký trông xe nào.</p></div></td></tr>
                             <% } %>
                         </tbody>
-                    </table>
+                    </table></div>
                 </div>
 
                 <div class="section-title"><i class="ti ti-truck" style="color:#f59e0b"></i> Đăng ký chuyển đồ vào/ra</div>
                 <div class="card">
-                    <table>
+                    <div class="table-wrap"><table>
                         <thead>
                             <tr><th>Căn hộ</th><th>Người đăng ký</th><th>Hình thức</th><th>Ngày</th><th>Khung giờ</th><th>Ghi chú</th><th>Trạng thái</th><th>Thao tác</th></tr>
                         </thead>
@@ -176,7 +176,7 @@
                             <tr><td colspan="8"><div class="empty-state"><i class="ti ti-truck"></i><p>Chưa có đăng ký chuyển đồ nào.</p></div></td></tr>
                             <% } %>
                         </tbody>
-                    </table>
+                    </table></div>
                 </div>
             </div>
             <div class="footer">PRJ301 — Nhóm: Thịnh | Cường | Việt | Bách</div>

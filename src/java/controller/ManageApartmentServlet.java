@@ -13,6 +13,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import model.Apartment;
 import model.User;
+import util.ValidationUtil;
 
 /**
  * Quản lý căn hộ: gán chủ hộ / người thuê cho từng căn hộ bằng cách CHỌN từ
@@ -69,6 +70,15 @@ public class ManageApartmentServlet extends HttpServlet {
             if (!newCode.matches("^[A-Z][0-9]{3}$")) {
                 request.getSession().setAttribute("flashError",
                         "Mã căn hộ không đúng định dạng — cần 1 chữ cái + 3 chữ số, VD: A101, B205.");
+                response.sendRedirect("ManageApartmentServlet");
+                return;
+            }
+
+            // Tầng/diện tích không bắt buộc, nhưng nếu có nhập thì không được là số âm.
+            String floorErr = ValidationUtil.validatePositiveInt(request.getParameter("newFloor"), "Tầng", 0, 200);
+            String areaErr = ValidationUtil.validateNonNegativeDouble(request.getParameter("newArea"), "Diện tích");
+            if (floorErr != null || areaErr != null) {
+                request.getSession().setAttribute("flashError", floorErr != null ? floorErr : areaErr);
             } else {
                 Integer floor = parseNullableInt(request.getParameter("newFloor"));
                 Double area = parseNullableDouble(request.getParameter("newArea"));
@@ -102,6 +112,15 @@ public class ManageApartmentServlet extends HttpServlet {
                 return;
             }
             roomNumber = normalizedCode;
+
+            // Tầng/diện tích không bắt buộc, nhưng nếu có nhập thì không được là số âm.
+            String floorErr = ValidationUtil.validatePositiveInt(request.getParameter("floor"), "Tầng", 0, 200);
+            String areaErr = ValidationUtil.validateNonNegativeDouble(request.getParameter("area"), "Diện tích");
+            if (floorErr != null || areaErr != null) {
+                request.getSession().setAttribute("flashError", floorErr != null ? floorErr : areaErr);
+                response.sendRedirect("ManageApartmentServlet");
+                return;
+            }
 
             int apartmentId;
             try {

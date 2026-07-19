@@ -108,7 +108,7 @@
                 <div class="card-header">
                     <div class="card-header-title"><i class="ti ti-list"></i> Danh sách cư dân</div>
                 </div>
-                <table>
+                <div class="table-wrap"><table>
                     <thead>
                         <tr>
                             <th style="width:70px">Căn hộ</th>
@@ -154,7 +154,7 @@
                         <tr><td colspan="8"><div class="empty-state"><i class="ti ti-users"></i><p>Chưa có cư dân nào.</p></div></td></tr>
                         <% } %>
                     </tbody>
-                </table>
+                </table></div>
             </div>
 
             <div class="form-card">

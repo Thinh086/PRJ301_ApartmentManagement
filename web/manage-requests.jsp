@@ -151,7 +151,7 @@
                     <div class="card-header">
                         <div class="card-header-title"><i class="ti ti-clipboard-list"></i> Danh sách yêu cầu</div>
                     </div>
-                    <table>
+                    <div class="table-wrap"><table>
                         <thead>
                             <tr>
                                 <th style="width:40px">ID</th>
@@ -215,7 +215,7 @@
                             <tr><td colspan="8"><div class="empty-state"><i class="ti ti-clipboard-x"></i><p>Chưa có yêu cầu nào.</p></div></td></tr>
                                             <% } %>
                         </tbody>
-                    </table>
+                    </table></div>
                 </div>
             </div>
 

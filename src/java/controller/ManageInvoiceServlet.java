@@ -16,6 +16,7 @@ import model.Apartment;
 import model.Invoice;
 import model.ServiceType;
 import model.User;
+import util.ValidationUtil;
 
 /**
  * Module "Quản lý hóa đơn": CHỈ Admin (role_id=1) và Ban quản lý (role_id=2)
@@ -102,9 +103,14 @@ public class ManageInvoiceServlet extends HttpServlet {
 
                 // quantity/unitPrice chỉ có "min" ở <input> phía client (bypass được
                 // bằng POST thủ công) -- validate lại ở server để không tạo được dòng
-                // hóa đơn với số lượng/đơn giá âm hoặc bằng 0.
+                // hóa đơn với số lượng/đơn giá âm hoặc bằng 0. note giới hạn 200 ký tự
+                // khớp cột BillDetail.note NVARCHAR(200).
+                String noteErr = ValidationUtil.validateFreeText(note, "Ghi chú", 200, false);
                 if (quantity <= 0 || unitPrice < 0) {
                     request.setAttribute("error", "Số lượng phải lớn hơn 0 và đơn giá không được âm.");
+                    request.setAttribute("newBillId", billId);
+                } else if (noteErr != null) {
+                    request.setAttribute("error", noteErr);
                     request.setAttribute("newBillId", billId);
                 } else {
                     boolean ok = dao.addBillDetail(billId, serviceTypeId, quantity, unitPrice, note);
