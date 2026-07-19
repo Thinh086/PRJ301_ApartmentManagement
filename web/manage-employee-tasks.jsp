@@ -194,7 +194,7 @@
                     <div class="card-header">
                         <div class="card-header-title"><i class="ti ti-hand-click"></i> Việc đang chờ nhận (đã duyệt, chưa ai xử lý) --- <%= unassignedList != null ? unassignedList.size() : 0 %> việc</div>
                     </div>
-                    <table>
+                    <div class="table-wrap"><table>
                         <thead>
                             <tr>
                                 <th style="width:80px">Căn hộ</th>
@@ -228,14 +228,14 @@
                             <tr><td colspan="6"><div class="empty-state"><i class="ti ti-checkbox"></i><p>Hiện không có việc nào đang chờ nhận.</p></div></td></tr>
                                             <% } %>
                         </tbody>
-                    </table>
+                    </table></div>
                 </div>
 
                 <div class="card">
                     <div class="card-header">
                         <div class="card-header-title"><i class="ti ti-list-check"></i> Danh sách công việc được gán</div>
                     </div>
-                    <table>
+                    <div class="table-wrap"><table>
                         <thead>
                             <tr>
                                 <th style="width:35px">#</th>
@@ -264,7 +264,7 @@
                                 <td><span class="type-tag"><%= t.getRequestType() %></span></td>
                                 <td class="td-bold"><%= t.getTitle() %></td>
                                 <td><span class="badge <%= bc %>"><%= s %></span></td>
-                                <td>
+                                <td class="wrap-text" style="max-width:260px">
                                     <div style="font-size:12px;color:#64748b;font-style:italic"><%= t.getDescription()!=null?t.getDescription():"Không có mô tả" %></div>
                                     <% if(t.getLatestProgress()!=null){ %><div class="progress-note"><i class="ti ti-message" style="font-size:11px;margin-right:4px"></i><%= t.getLatestProgress() %></div><% } %>
                                 </td>
@@ -293,7 +293,7 @@
                             <tr><td colspan="7"><div class="empty-state"><i class="ti ti-clipboard-x"></i><p>Bạn chưa có công việc nào được gán.</p></div></td></tr>
                                             <% } %>
                         </tbody>
-                    </table>
+                    </table></div>
                 </div>
             </div>
 

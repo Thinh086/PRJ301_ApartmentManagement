@@ -45,8 +45,15 @@ public class LoginServlet extends HttpServlet {
         String username = request.getParameter("username");
         String password = request.getParameter("password");
 
+        // Chặn sớm nếu để trống, tránh query DB không cần thiết và cho thông báo rõ hơn
+        if (username == null || username.trim().isEmpty() || password == null || password.isEmpty()) {
+            request.setAttribute("error", "Vui lòng nhập đầy đủ tên đăng nhập và mật khẩu.");
+            request.getRequestDispatcher("login.jsp").forward(request, response);
+            return;
+        }
+
         AccountDAO dao = new AccountDAO();
-        User user = dao.checkLogin(username, password);
+        User user = dao.checkLogin(username.trim(), password);
 
         if (user == null) {
             request.setAttribute("error", "Sai tên đăng nhập hoặc mật khẩu, hoặc tài khoản đã bị khóa!");

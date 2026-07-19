@@ -268,7 +268,7 @@
                     <div class="card-header">
                         <div class="card-header-title"><i class="ti ti-list"></i> Danh sách căn hộ</div>
                     </div>
-                    <table>
+                    <div class="table-wrap"><table>
                         <thead>
                             <tr>
                                 <th>ID</th><th>Mã phòng</th><th>Tầng</th><th>Diện tích</th><th>Chủ hộ</th><th>Thành viên</th><th>Người thuê</th><th>Thao tác</th>
@@ -306,7 +306,7 @@
                             <tr><td colspan="8"><div class="empty-state"><i class="ti ti-home-off"></i><p>Không có dữ liệu căn hộ.</p></div></td></tr>
                                             <% } %>
                         </tbody>
-                    </table>
+                    </table></div>
                 </div>
             </div>
             <div class="footer">PRJ301 — Nhóm: Thịnh | Cường | Việt | Bách</div>

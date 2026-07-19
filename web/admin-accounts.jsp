@@ -206,7 +206,7 @@
                         <div class="card-header">
                             <div class="card-header-title"><i class="ti ti-list"></i> Danh sách tài khoản</div>
                         </div>
-                        <table>
+                        <div class="table-wrap"><table>
                             <thead>
                                 <tr>
                                     <th>ID</th><th>Username</th><th>Họ tên</th><th>Email</th><th>SĐT</th>
@@ -248,7 +248,7 @@
                                 <tr><td colspan="9"><div class="empty-state"><i class="ti ti-users"></i><p>Chưa có tài khoản nào.</p></div></td></tr>
                                                 <% } %>
                             </tbody>
-                        </table>
+                        </table></div>
                     </div>
 
                     <div class="form-card">
@@ -259,15 +259,16 @@
 
                             <div class="form-group">
                                 <label>Username</label>
-                                <input type="text" id="f-username" name="username" required>
+                                <input type="text" id="f-username" name="username" pattern="[A-Za-z0-9_]{4,50}"
+                                       title="4-50 ký tự, chỉ gồm chữ, số, dấu gạch dưới, không dấu cách" required>
                             </div>
                             <div class="form-group">
                                 <label>Mật khẩu <span style="font-weight:400;color:#94a3b8">(bỏ trống nếu không đổi khi sửa)</span></label>
-                                <input type="password" id="f-password" name="password" placeholder="••••••••">
+                                <input type="password" id="f-password" name="password" minlength="6" maxlength="255" placeholder="Tối thiểu 6 ký tự">
                             </div>
                             <div class="form-group" id="fullname-group">
                                 <label>Họ tên</label>
-                                <input type="text" id="f-fullname" name="fullName">
+                                <input type="text" id="f-fullname" name="fullName" maxlength="100">
                             </div>
                             <div class="form-group" id="resident-group" style="display:none">
                                 <label>Chọn cư dân (chưa có tài khoản)</label>
@@ -284,11 +285,12 @@
                             </div>
                             <div class="form-group">
                                 <label>Email</label>
-                                <input type="email" id="f-email" name="email">
+                                <input type="email" id="f-email" name="email" maxlength="100" placeholder="ten@vidu.com">
                             </div>
                             <div class="form-group">
                                 <label>Số điện thoại</label>
-                                <input type="text" id="f-phone" name="phone">
+                                <input type="tel" id="f-phone" name="phone" pattern="0\d{9}" maxlength="10"
+                                       title="Đúng 10 chữ số, bắt đầu bằng 0" placeholder="0912345678">
                             </div>
                             <div class="form-group">
                                 <label>Vai trò</label>

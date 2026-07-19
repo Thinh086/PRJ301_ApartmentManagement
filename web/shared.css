@@ -73,6 +73,43 @@ tr:hover td { background: #f8faff; }
 .td-id { color: #94a3b8; font-size: 12px; }
 .td-bold { font-weight: 600; color: #1e293b; }
 
+/* TABLE HORIZONTAL SCROLL (chống vỡ layout khi dữ liệu / cột quá dài) */
+.table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    overflow-y: visible;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+}
+.table-wrap::-webkit-scrollbar { height: 8px; }
+.table-wrap::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+.table-wrap::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+.table-wrap table {
+    /* không cho chữ tự xuống dòng làm bóp méo cột -> bảng sẽ tự tràn ngang và cuộn được */
+    width: max-content;
+    min-width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+.table-wrap th, .table-wrap td { white-space: nowrap; }
+/* cho phép ô có class wrap-text (VD: nội dung dài, đa dòng) vẫn xuống dòng bình thường */
+.table-wrap td.wrap-text { white-space: normal; }
+
+/* Giữ nguyên cột đầu (ID) và cột cuối (Thao tác) cố định khi kéo ngang */
+.table-wrap th:first-child, .table-wrap td:first-child {
+    position: sticky; left: 0; z-index: 2;
+}
+.table-wrap th:last-child, .table-wrap td:last-child {
+    position: sticky; right: 0; z-index: 2;
+}
+.table-wrap th:first-child, .table-wrap th:last-child { background: #fafbfc; z-index: 3; }
+.table-wrap td:first-child, .table-wrap td:last-child { background: #fff; }
+.table-wrap tr:hover td:first-child, .table-wrap tr:hover td:last-child { background: #f8faff; }
+.table-wrap th:first-child, .table-wrap td:first-child { box-shadow: 3px 0 5px -3px rgba(0,0,0,0.10); }
+.table-wrap th:last-child, .table-wrap td:last-child { box-shadow: -3px 0 5px -3px rgba(0,0,0,0.10); }
+/* dòng trống / colspan (VD: "Chưa có dữ liệu") thì bỏ hiệu ứng cố định để không bị lệch */
+.table-wrap tr td[colspan] { position: static; box-shadow: none; background: transparent; }
+
 /* BADGE */
 .badge { padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 600; display: inline-block; }
 .badge-pending    { background: #fffbeb; color: #92400e; border: 1px solid #fde68a; }

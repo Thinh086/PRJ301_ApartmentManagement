@@ -243,7 +243,7 @@
                         <div class="card-header">
                             <div class="card-header-title"><i class="ti ti-list"></i> Danh sách hóa đơn đã gửi</div>
                         </div>
-                        <table>
+                        <div class="table-wrap"><table>
                             <thead>
                                 <tr>
                                     <th style="width:70px">Căn hộ</th>
@@ -264,7 +264,7 @@
                                 %>
                                 <tr>
                                     <td><span class="apt-code"><%= inv.getApartmentCode() %></span></td>
-                                    <td>
+                                    <td class="wrap-text">
                                         <div class="recipient-name"><%= inv.getRecipientName() %></div>
                                         <div class="recipient-role"><%= inv.getRecipientRole() %></div>
                                     </td>
@@ -358,7 +358,7 @@
                                 <tr><td colspan="6"><div class="empty-state"><i class="ti ti-receipt-off"></i><p>Chưa có hóa đơn nào được gửi.</p></div></td></tr>
                                                 <% } %>
                             </tbody>
-                        </table>
+                        </table></div>
                     </div>
 
                     <!-- TẠO HÓA ĐƠN MỚI -->

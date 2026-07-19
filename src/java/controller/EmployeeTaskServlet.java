@@ -10,6 +10,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import model.Request;
 import model.User;
+import util.ValidationUtil;
 
 public class EmployeeTaskServlet extends HttpServlet {
 
@@ -70,8 +71,11 @@ public class EmployeeTaskServlet extends HttpServlet {
                 // khớp với các option thật trong manage-employee-tasks.jsp.
                 boolean validStatus = newStatus.equals("Đang xử lý")
                         || newStatus.equals("Đã hoàn thành") || newStatus.equals("Từ chối");
+                String descErr = ValidationUtil.validateFreeText(description, "Mô tả cập nhật", 2000, false);
                 if (!validStatus) {
                     request.setAttribute("error", "Trạng thái không hợp lệ.");
+                } else if (descErr != null) {
+                    request.setAttribute("error", descErr);
                 } else {
                     try {
                         int requestId = Integer.parseInt(requestIdStr);

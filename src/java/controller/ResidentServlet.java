@@ -13,6 +13,7 @@ import model.Invoice;
 import model.MoveRegistration;
 import model.User;
 import model.VehicleRegistration;
+import util.ValidationUtil;
 
 public class ResidentServlet extends HttpServlet {
 
@@ -73,10 +74,21 @@ public class ResidentServlet extends HttpServlet {
             // tự do cần Ban quản lý phê duyệt + giao việc).
             String title = request.getParameter("title");
             String description = request.getParameter("description");
-            boolean success = dao.insertRequest(apartmentId, user.getAccountId(), "Sửa chữa", title, description);
-            request.setAttribute(success ? "message" : "error",
-                    success ? "Gửi yêu cầu sửa chữa thành công! Trạng thái: Chờ duyệt."
-                            : "Gửi yêu cầu thất bại, vui lòng thử lại.");
+
+            // title khớp cột ServiceRequest.title NVARCHAR(200); description là
+            // NVARCHAR(MAX) trong DB (không giới hạn cứng) nhưng vẫn chặn 1 mức hợp
+            // lý ở tầng ứng dụng để tránh người dùng dán nội dung quá dài.
+            String err = ValidationUtil.validateFreeText(title, "Tiêu đề yêu cầu", 200, true);
+            if (err == null) err = ValidationUtil.validateFreeText(description, "Mô tả chi tiết", 2000, false);
+
+            if (err != null) {
+                request.setAttribute("error", err);
+            } else {
+                boolean success = dao.insertRequest(apartmentId, user.getAccountId(), "Sửa chữa", title, description);
+                request.setAttribute(success ? "message" : "error",
+                        success ? "Gửi yêu cầu sửa chữa thành công! Trạng thái: Chờ duyệt."
+                                : "Gửi yêu cầu thất bại, vui lòng thử lại.");
+            }
 
         } else if ("parking".equals(action)) {
             // Đăng ký trông xe: lưu vào VehicleRegistration (có vehicle_type,
@@ -86,8 +98,14 @@ public class ResidentServlet extends HttpServlet {
 
             // vehicle_type chỉ bị ràng buộc bằng <select> ở client (bypass được bằng
             // POST thủ công) -- validate lại đúng 3 giá trị hợp lệ ở server.
-            if (vehicleType == null || !(vehicleType.equals("Xe máy") || vehicleType.equals("Ô tô") || vehicleType.equals("Xe đạp"))) {
-                request.setAttribute("error", "Loại xe không hợp lệ.");
+            // license_plate không bắt buộc (xe đạp thường không có) nhưng nếu có
+            // nhập thì phải đúng khuôn dạng biển số VN.
+            String vtErr = (vehicleType == null || !(vehicleType.equals("Xe máy") || vehicleType.equals("Ô tô") || vehicleType.equals("Xe đạp")))
+                    ? "Loại xe không hợp lệ." : null;
+            String plateErr = vtErr == null ? ValidationUtil.validateLicensePlate(licensePlate) : null;
+
+            if (vtErr != null || plateErr != null) {
+                request.setAttribute("error", vtErr != null ? vtErr : plateErr);
             } else {
                 RegistrationDAO regDao = new RegistrationDAO();
                 boolean success = regDao.insertVehicleRegistration(apartmentId, user.getAccountId(), vehicleType, licensePlate);
@@ -156,6 +174,15 @@ public class ResidentServlet extends HttpServlet {
                 if (hour < 8 || hour >= 18) {
                     isTimeValid = false;
                     request.setAttribute("error", "Thời gian chuyển đồ quy định từ 08:00 đến 18:00. Vui lòng chọn giờ khác!");
+                }
+            }
+
+            if (isTimeValid) {
+                // Khớp cột MoveRegistration.description NVARCHAR(500)
+                String descErr = ValidationUtil.validateFreeText(description, "Danh sách đồ đạc", 500, true);
+                if (descErr != null) {
+                    isTimeValid = false;
+                    request.setAttribute("error", descErr);
                 }
             }
 

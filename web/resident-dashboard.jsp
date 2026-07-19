@@ -318,7 +318,7 @@
                         <div class="card-header">
                             <div class="card-header-title"><i class="ti ti-receipt"></i> Chi tiết phí dịch vụ hàng tháng</div>
                         </div>
-                        <table>
+                        <div class="table-wrap"><table>
                             <thead>
                                 <tr>
                                     <th style="width:100px">Tháng</th>
@@ -373,7 +373,7 @@
                                 <tr><td colspan="4"><div class="empty-state"><i class="ti ti-receipt-off"></i><p>Chưa có hóa đơn nào.</p></div></td></tr>
                                                 <% } %>
                             </tbody>
-                        </table>
+                        </table></div>
                     </div>
 
                     <!-- FORM GỬI YÊU CẦU -->
@@ -429,7 +429,7 @@
                             </form>
                             <% List<VehicleRegistration> myVehicleRegs = (List<VehicleRegistration>) request.getAttribute("myVehicleRegs"); %>
                             <% if (myVehicleRegs != null && !myVehicleRegs.isEmpty()) { %>
-                            <table style="width:100%;margin-top:16px;font-size:12px">
+                            <div class="table-wrap"><table style="width:100%;margin-top:16px;font-size:12px">
                                 <thead><tr><th>Loại xe</th><th>Biển số</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
                                 <tbody>
                                     <% for (VehicleRegistration v : myVehicleRegs) { %>
@@ -449,7 +449,7 @@
                                     </tr>
                                     <% } %>
                                 </tbody>
-                            </table>
+                            </table></div>
                             <% } %>
                         </div>
 
@@ -481,7 +481,7 @@
                             </form>
                             <% List<MoveRegistration> myMoveRegs = (List<MoveRegistration>) request.getAttribute("myMoveRegs"); %>
                             <% if (myMoveRegs != null && !myMoveRegs.isEmpty()) { %>
-                            <table style="width:100%;margin-top:16px;font-size:12px">
+                            <div class="table-wrap"><table style="width:100%;margin-top:16px;font-size:12px">
                                 <thead><tr><th>Hình thức</th><th>Ngày</th><th>Giờ</th><th>Trạng thái</th></tr></thead>
                                 <tbody>
                                     <% for (MoveRegistration m : myMoveRegs) { %>
@@ -493,7 +493,7 @@
                                     </tr>
                                     <% } %>
                                 </tbody>
-                            </table>
+                            </table></div>
                             <% } %>
                         </div>
                     </div>
@@ -506,7 +506,7 @@
                     <div class="card-header">
                         <div class="card-header-title"><i class="ti ti-tool"></i> Tiến độ sửa chữa của căn hộ tôi</div>
                     </div>
-                    <table>
+                    <div class="table-wrap"><table>
                         <thead>
                             <tr>
                                 <th style="width:40px">ID</th>
@@ -549,7 +549,7 @@
                             <tr><td colspan="6"><div class="empty-state"><i class="ti ti-tool"></i><p>Bạn chưa gửi yêu cầu sửa chữa nào. Khi có yêu cầu, tiến độ xử lý sẽ hiển thị tại đây.</p></div></td></tr>
                                             <% } %>
                         </tbody>
-                    </table>
+                    </table></div>
                 </div>
             </div>
 
